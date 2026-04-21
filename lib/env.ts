@@ -21,7 +21,6 @@ const EnvSchema = z.object({
 
   // ---- App ----
   NEXT_PUBLIC_APP_URL: z.string().default("http://localhost:3000"),
-  ADMIN_PASSWORD: z.string().min(1, "ADMIN_PASSWORD must be set"),
 
   // ---- Analytics ----
   POSTHOG_API_KEY: z.string().optional(),

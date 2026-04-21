@@ -26,7 +26,7 @@ Internal tool for CollegePilot to produce and publish short-form content (TikTok
 - **googleapis** with a service account for Drive
 - **Upload-Post** API — publishing to TikTok + Instagram without platform API approval
 - **ElevenLabs** (voice), **OpenAI Whisper** (word-level captions), **Anthropic Claude** (copy)
-- Single-password admin auth (env var + signed cookie)
+- No auth — laptop-only, trust the network boundary
 
 ## Architecture
 
@@ -74,7 +74,6 @@ social-media-automation/
       posts/[id]/route.ts
       render/preview/route.ts
       webhooks/upload-post/route.ts
-    login/page.tsx
     layout.tsx
   worker/
     index.ts                   # SQLite queue consumer
@@ -93,7 +92,6 @@ social-media-automation/
     copy.ts
     db.ts
     queue.ts                    # SQLite-backed job runner
-    auth.ts
     env.ts                      # zod-validated env
   db/
     schema.ts
@@ -132,7 +130,7 @@ When a post is queued for N accounts, the worker creates N `publishes` rows with
 
 | Phase | Scope | Time |
 |---|---|---|
-| **0** | Scaffold Next.js + Tailwind + shadcn + Drizzle + SQLite queue + env validation + password gate | ½ day |
+| **0** | Scaffold Next.js + Tailwind + shadcn + Drizzle + SQLite queue + env validation | ½ day |
 | **1** | **Carousel MVP** — Drive listing, composer UI, slide renderer (`@napi-rs/canvas`), CollegePilot-branded final slide, preview, post to ONE account via Upload-Post, persist rows | 1–2 days |
 | **2** | **Multi-account + scheduling** — accounts page, multi-select, 15-min stagger, scheduled-at picker, queue dashboard | 1 day |
 | **3** | **B-roll video** — composer, ffmpeg 9:16 fit + animated drawtext overlay | 1 day |
@@ -145,7 +143,7 @@ When a post is queued for N accounts, the worker creates N `publishes` rows with
 
 ## Env placeholders (filled later)
 
-`UPLOAD_POST_API_KEY`, `ELEVENLABS_API_KEY` + default voice ID, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON_PATH` + 3 folder IDs, `ADMIN_PASSWORD`. `POSTHOG_API_KEY` for later.
+`UPLOAD_POST_API_KEY`, `ELEVENLABS_API_KEY` + default voice ID, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON_PATH` + 3 folder IDs. `POSTHOG_API_KEY` for later.
 
 ## Open questions (resolve during build)
 
