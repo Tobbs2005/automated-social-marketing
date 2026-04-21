@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# app-specific
+/data/*.db
+/data/*.db-journal
+/data/*.db-shm
+/data/*.db-wal
+/media-cache
+/tmp
+/secrets
+*.mp4
+*.mov
+*.wav
+*.mp3
+!public/**/*.mp4
+!public/**/*.mov

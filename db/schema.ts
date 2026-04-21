@@ -1,0 +1,105 @@
+import { sql } from "drizzle-orm";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+
+const createdAt = integer("created_at", { mode: "timestamp_ms" })
+  .notNull()
+  .default(sql`(unixepoch('now','subsec') * 1000)`);
+
+const updatedAt = integer("updated_at", { mode: "timestamp_ms" })
+  .notNull()
+  .default(sql`(unixepoch('now','subsec') * 1000)`);
+
+export const accounts = sqliteTable("accounts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  platform: text("platform", { enum: ["tiktok", "instagram"] }).notNull(),
+  handle: text("handle").notNull(),
+  uploadPostProfileId: text("upload_post_profile_id").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt,
+  updatedAt,
+});
+
+export const posts = sqliteTable("posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  type: text("type", { enum: ["carousel", "broll", "audio_video"] }).notNull(),
+  status: text("status", {
+    enum: ["draft", "rendering", "ready", "scheduled", "publishing", "published", "failed"],
+  })
+    .notNull()
+    .default("draft"),
+  hook: text("hook"),
+  bodySlidesJson: text("body_slides_json"), // JSON array of slide text
+  cta: text("cta"),
+  caption: text("caption"),
+  hashtagsJson: text("hashtags_json"), // JSON array of strings
+  assetRefsJson: text("asset_refs_json"), // JSON array of Drive file IDs / local paths
+  renderOutputPath: text("render_output_path"),
+  scheduledAt: integer("scheduled_at", { mode: "timestamp_ms" }),
+  staggerMinutes: integer("stagger_minutes").notNull().default(15),
+  createdAt,
+  updatedAt,
+});
+
+export const publishes = sqliteTable("publishes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  postId: integer("post_id")
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  scheduledAt: integer("scheduled_at", { mode: "timestamp_ms" }).notNull(),
+  publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+  uploadPostJobId: text("upload_post_job_id"),
+  platformPostId: text("platform_post_id"),
+  platformUrl: text("platform_url"),
+  captionVariant: text("caption_variant"),
+  status: text("status", {
+    enum: ["pending", "publishing", "published", "failed", "missed"],
+  })
+    .notNull()
+    .default("pending"),
+  error: text("error"),
+  createdAt,
+  updatedAt,
+});
+
+export const metrics = sqliteTable("metrics", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  publishId: integer("publish_id")
+    .notNull()
+    .references(() => publishes.id, { onDelete: "cascade" }),
+  snapshotAt: integer("snapshot_at", { mode: "timestamp_ms" }).notNull(),
+  views: integer("views").notNull().default(0),
+  likes: integer("likes").notNull().default(0),
+  comments: integer("comments").notNull().default(0),
+  shares: integer("shares").notNull().default(0),
+  saves: integer("saves").notNull().default(0),
+  watchTimeAvgMs: integer("watch_time_avg_ms"),
+  completionRate: integer("completion_rate"), // basis points (0-10000) to keep integer
+  createdAt,
+});
+
+export const jobs = sqliteTable("jobs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  type: text("type").notNull(), // e.g. "render-carousel", "publish", "sync-analytics"
+  state: text("state", { enum: ["pending", "running", "done", "failed"] })
+    .notNull()
+    .default("pending"),
+  payloadJson: text("payload_json").notNull().default("{}"),
+  attempts: integer("attempts").notNull().default(0),
+  maxAttempts: integer("max_attempts").notNull().default(3),
+  runAt: integer("run_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch('now','subsec') * 1000)`),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }),
+  finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+  error: text("error"),
+  createdAt,
+});
+
+export type Account = typeof accounts.$inferSelect;
+export type Post = typeof posts.$inferSelect;
+export type Publish = typeof publishes.$inferSelect;
+export type Metric = typeof metrics.$inferSelect;
+export type Job = typeof jobs.$inferSelect;
