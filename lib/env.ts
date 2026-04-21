@@ -15,6 +15,17 @@ const EnvSchema = z.object({
   // Share each Drive folder with the service account email as Viewer.
   GOOGLE_SERVICE_ACCOUNT_JSON_PATH: z.string().default("./secrets/drive-sa.json"),
 
+  // ---- College Scorecard (US Dept of Ed) ----
+  // Free key from https://api.data.gov/signup/. DEMO_KEY works for light use
+  // but is rate-limited to 30 req/hr — grab a real one to scale.
+  COLLEGE_SCORECARD_API_KEY: z.string().default("DEMO_KEY"),
+
+  // ---- Unsplash ----
+  // Free from https://unsplash.com/developers — 50 req/hr. Used for high-quality
+  // campus photos. If unset we fall back to Wikipedia, which works but looks
+  // inconsistent (sometimes pulls seals or random article images).
+  UNSPLASH_ACCESS_KEY: z.string().optional(),
+
   // ---- Local infra ----
   DATABASE_URL: z.string().default("file:./data/social.db"),
 

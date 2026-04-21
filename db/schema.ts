@@ -40,9 +40,61 @@ export const accountFolders = sqliteTable("account_folders", {
   createdAt,
 });
 
+// Cached per-school data scraped from Wikipedia + Clearbit + College Scorecard.
+// Refreshed after `cacheExpiresAt` expires.
+export const schools = sqliteTable("schools", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").notNull().unique(), // stable lookup key (e.g., "arizona-state-university")
+  name: text("name").notNull(),
+  domain: text("domain"), // asu.edu — for Clearbit logo lookup
+  city: text("city"),
+  state: text("state"),
+  heroImageUrl: text("hero_image_url"), // Wikipedia thumbnail
+  logoUrl: text("logo_url"), // Clearbit or favicon
+  wikipediaUrl: text("wikipedia_url"),
+  // Raw stats; we keep numbers so the renderer can format them.
+  acceptanceRate: integer("acceptance_rate"), // basis points (0-10000) to stay integer
+  satMid50Low: integer("sat_mid50_low"),
+  satMid50High: integer("sat_mid50_high"),
+  actMid50Low: integer("act_mid50_low"),
+  actMid50High: integer("act_mid50_high"),
+  enrollment: integer("enrollment"),
+  avgNetPrice: integer("avg_net_price"),
+  // Full Scorecard payload for forward-compat fields we haven't surfaced yet.
+  scorecardJson: text("scorecard_json"),
+  cacheExpiresAt: integer("cache_expires_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt,
+  updatedAt,
+});
+
+// Recurring auto-post rules. A worker cron wakes, finds due rules, and
+// generates + enqueues a stylized post for each.
+export const scheduleRules = sqliteTable("schedule_rules", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  contentType: text("content_type", {
+    enum: ["stylized"], // only stylized for now — expand later
+  }).notNull(),
+  // JSON describing what to generate: { template: "stat_card", schoolPool: "top50" } etc.
+  specJson: text("spec_json").notNull().default("{}"),
+  // Simple cadence model: runs every N days at HH:MM local time.
+  everyDays: integer("every_days").notNull().default(1),
+  runAtLocalHHMM: text("run_at_local_hhmm").notNull().default("09:00"),
+  lastRunAt: integer("last_run_at", { mode: "timestamp_ms" }),
+  nextRunAt: integer("next_run_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt,
+  updatedAt,
+});
+
 export const posts = sqliteTable("posts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  type: text("type", { enum: ["carousel", "broll", "audio_video"] }).notNull(),
+  type: text("type", {
+    enum: ["carousel", "stylized", "broll", "audio_video"],
+  }).notNull(),
   status: text("status", {
     enum: ["draft", "rendering", "ready", "scheduled", "publishing", "published", "failed"],
   })
@@ -122,6 +174,8 @@ export const jobs = sqliteTable("jobs", {
 export type Account = typeof accounts.$inferSelect;
 export type Folder = typeof folders.$inferSelect;
 export type AccountFolder = typeof accountFolders.$inferSelect;
+export type School = typeof schools.$inferSelect;
+export type ScheduleRule = typeof scheduleRules.$inferSelect;
 export type Post = typeof posts.$inferSelect;
 export type Publish = typeof publishes.$inferSelect;
 export type Metric = typeof metrics.$inferSelect;

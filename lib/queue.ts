@@ -3,10 +3,12 @@ import { db, schema } from "./db";
 
 export type JobType =
   | "render-carousel"
+  | "render-stylized"
   | "render-broll"
   | "render-audio-video"
   | "publish"
-  | "sync-analytics";
+  | "sync-analytics"
+  | "run-schedule-rules";
 
 export interface EnqueueOptions {
   type: JobType;

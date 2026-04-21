@@ -27,6 +27,7 @@ async function getSummary() {
 
 const COMPOSERS = [
   { href: "/compose/carousel", label: "Carousel", desc: "1–5 images, hook + answer + CTA" },
+  { href: "/compose/stylized", label: "Stylized college", desc: "Auto-scraped data + Playfair/Inter templates" },
   { href: "/compose/broll", label: "B-roll video", desc: "Selfie clip + overlay text" },
   { href: "/compose/audio", label: "Audio video", desc: "Bg clip + AI voice + captions" },
 ];
@@ -72,7 +73,7 @@ export default async function DashboardPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Compose</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {COMPOSERS.map((c) => (
             <Link key={c.href} href={c.href} className="block">
               <Card className="h-full transition-colors hover:bg-accent/40">
