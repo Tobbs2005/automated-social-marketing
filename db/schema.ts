@@ -14,9 +14,30 @@ export const accounts = sqliteTable("accounts", {
   platform: text("platform", { enum: ["tiktok", "instagram"] }).notNull(),
   handle: text("handle").notNull(),
   uploadPostProfileId: text("upload_post_profile_id").notNull(),
+  brandColor: text("brand_color"), // hex, used on CTA slide; null = falls back to app default
+  ctaText: text("cta_text"), // per-account CTA line; null = falls back to app default
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   createdAt,
   updatedAt,
+});
+
+export const folders = sqliteTable("folders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  driveFolderId: text("drive_folder_id").notNull(),
+  contentType: text("content_type", { enum: ["carousel", "broll", "audio_bg"] }).notNull(),
+  createdAt,
+  updatedAt,
+});
+
+export const accountFolders = sqliteTable("account_folders", {
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  folderId: integer("folder_id")
+    .notNull()
+    .references(() => folders.id, { onDelete: "cascade" }),
+  createdAt,
 });
 
 export const posts = sqliteTable("posts", {
@@ -99,6 +120,8 @@ export const jobs = sqliteTable("jobs", {
 });
 
 export type Account = typeof accounts.$inferSelect;
+export type Folder = typeof folders.$inferSelect;
+export type AccountFolder = typeof accountFolders.$inferSelect;
 export type Post = typeof posts.$inferSelect;
 export type Publish = typeof publishes.$inferSelect;
 export type Metric = typeof metrics.$inferSelect;

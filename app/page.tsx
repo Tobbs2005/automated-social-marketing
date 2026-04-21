@@ -41,7 +41,12 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">social-media-automation</h1>
           <p className="text-sm text-muted-foreground">Dashboard</p>
         </div>
-        <Badge variant="secondary">local</Badge>
+        <div className="flex items-center gap-2">
+          <Link href="/accounts" className="text-sm underline underline-offset-4">
+            Accounts &amp; folders
+          </Link>
+          <Badge variant="secondary">local</Badge>
+        </div>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-3">

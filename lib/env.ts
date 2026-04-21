@@ -11,10 +11,9 @@ const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
 
   // ---- Google Drive ----
+  // Service account JSON with read access to the folders you attach to accounts.
+  // Share each Drive folder with the service account email as Viewer.
   GOOGLE_SERVICE_ACCOUNT_JSON_PATH: z.string().default("./secrets/drive-sa.json"),
-  GOOGLE_DRIVE_CAROUSEL_FOLDER_ID: z.string().optional(),
-  GOOGLE_DRIVE_BROLL_FOLDER_ID: z.string().optional(),
-  GOOGLE_DRIVE_AUDIO_BG_FOLDER_ID: z.string().optional(),
 
   // ---- Local infra ----
   DATABASE_URL: z.string().default("file:./data/social.db"),

@@ -1,22 +1,24 @@
 import { claimNextJob, completeJob, failJob, type JobType } from "../lib/queue";
+import { renderCarouselJob } from "./jobs/render-carousel";
+import { publishJob } from "./jobs/publish";
 
 type JobHandler = (payload: Record<string, unknown>) => Promise<void> | void;
 
 const handlers: Record<JobType, JobHandler> = {
   "render-carousel": async (payload) => {
-    console.log("[render-carousel] TODO", payload);
+    await renderCarouselJob(payload as { postId: number });
   },
   "render-broll": async (payload) => {
-    console.log("[render-broll] TODO", payload);
+    console.log("[render-broll] TODO (Phase 3)", payload);
   },
   "render-audio-video": async (payload) => {
-    console.log("[render-audio-video] TODO", payload);
+    console.log("[render-audio-video] TODO (Phase 4)", payload);
   },
   publish: async (payload) => {
-    console.log("[publish] TODO", payload);
+    await publishJob(payload as { publishId: number });
   },
   "sync-analytics": async (payload) => {
-    console.log("[sync-analytics] TODO", payload);
+    console.log("[sync-analytics] TODO (Phase 5)", payload);
   },
 };
 
