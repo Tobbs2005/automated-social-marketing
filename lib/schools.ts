@@ -68,22 +68,28 @@ export async function searchSchools(query: string, limit = 8): Promise<SchoolSea
 
 /**
  * Get full school data, scraping on a miss or cache-expired hit.
- * `ref` is either a Scorecard ID (preferred) or a school name.
+ * `ref` is a Scorecard ID (preferred), a cached slug, or a school name.
  */
 export async function getOrScrapeSchool(ref: {
   scorecardId?: string;
   name?: string;
+  slug?: string;
 }): Promise<FullSchool> {
   const name = ref.name?.trim();
   const scorecardId = ref.scorecardId?.trim();
-  if (!name && !scorecardId) throw new Error("must provide scorecardId or name");
+  const slugArg = ref.slug?.trim();
+  if (!name && !scorecardId && !slugArg)
+    throw new Error("must provide scorecardId, slug, or name");
 
-  const slug = scorecardId ? `scorecard-${scorecardId}` : slugify(name!);
+  const slug = slugArg ?? (scorecardId ? `scorecard-${scorecardId}` : slugify(name!));
 
   const [cached] = db.select().from(schema.schools).where(eq(schema.schools.slug, slug)).all();
   if (cached && cached.cacheExpiresAt.getTime() > Date.now()) {
     return rowToFull(cached);
   }
+  // If caller only gave us a slug and we have any cached row (even expired), prefer re-using it
+  // rather than re-scraping blind — slug alone isn't enough to re-query Scorecard.
+  if (slugArg && cached) return rowToFull(cached);
 
   // Scorecard = source of truth for stats.
   const scorecard = await fetchScorecardById(scorecardId ?? (await resolveIdByName(name!)));

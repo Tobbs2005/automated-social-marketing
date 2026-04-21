@@ -77,9 +77,10 @@ export const scheduleRules = sqliteTable("schedule_rules", {
     .notNull()
     .references(() => accounts.id, { onDelete: "cascade" }),
   contentType: text("content_type", {
-    enum: ["stylized"], // only stylized for now — expand later
+    enum: ["carousel", "stylized", "broll", "audio_video"],
   }).notNull(),
-  // JSON describing what to generate: { template: "stat_card", schoolPool: "top50" } etc.
+  // JSON describing how to generate a post. Shape depends on contentType —
+  // see lib/rule-runner.ts for the zod discriminators.
   specJson: text("spec_json").notNull().default("{}"),
   // Simple cadence model: runs every N days at HH:MM local time.
   everyDays: integer("every_days").notNull().default(1),

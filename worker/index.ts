@@ -2,6 +2,7 @@ import { claimNextJob, completeJob, failJob, type JobType } from "../lib/queue";
 import { renderCarouselJob } from "./jobs/render-carousel";
 import { renderStylizedJob } from "./jobs/render-stylized";
 import { publishJob } from "./jobs/publish";
+import { ensureScheduleRuleTickQueued, runScheduleRulesJob } from "./jobs/run-schedule-rules";
 
 type JobHandler = (payload: Record<string, unknown>) => Promise<void> | void;
 
@@ -24,8 +25,8 @@ const handlers: Record<JobType, JobHandler> = {
   "sync-analytics": async (payload) => {
     console.log("[sync-analytics] TODO (Phase 5)", payload);
   },
-  "run-schedule-rules": async (payload) => {
-    console.log("[run-schedule-rules] TODO", payload);
+  "run-schedule-rules": async () => {
+    await runScheduleRulesJob();
   },
 };
 
@@ -56,6 +57,7 @@ async function tick() {
 
 async function main() {
   console.log("worker starting...");
+  ensureScheduleRuleTickQueued();
   const interval = setInterval(() => {
     tick().catch((err) => console.error("tick error:", err));
   }, POLL_INTERVAL_MS);

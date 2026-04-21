@@ -42,9 +42,15 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">social-media-automation</h1>
           <p className="text-sm text-muted-foreground">Dashboard</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
+          <Link href="/queue" className="text-sm underline underline-offset-4">
+            Queue
+          </Link>
+          <Link href="/schedules" className="text-sm underline underline-offset-4">
+            Schedules
+          </Link>
           <Link href="/accounts" className="text-sm underline underline-offset-4">
-            Accounts &amp; folders
+            Accounts
           </Link>
           <Badge variant="secondary">local</Badge>
         </div>
